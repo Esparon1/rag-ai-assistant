@@ -5,3 +5,4 @@ __pycache__/
 .pytest_cache/
 app/data/uploads/
 app/data/chroma/
+app/data/uploads/
