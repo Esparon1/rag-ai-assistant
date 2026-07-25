@@ -2,7 +2,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
-
+from app.services.pdf_services import extract_text_from_pdf
+from app.rag.chunking import split_text_into_chunks
 
 app = FastAPI(
     title="RAG AI Assistant API",
@@ -53,10 +54,36 @@ async def upload_document(
 
     file_path.write_bytes(content)
 
+    try:
+        extracted_text = extract_text_from_pdf(file_path)
+    except Exception as exc:
+        file_path.unlink(missing_ok=True)
+
+        raise HTTPException(
+            status_code=400,
+            detail="The PDF could not be read.",
+        ) from exc
+
+    if not extracted_text.strip():
+        file_path.unlink(missing_ok=True)
+
+        raise HTTPException(
+            status_code=400,
+            detail="No readable text was found in the PDF.",
+        )
+    chunks = split_text_into_chunks(
+    extracted_text,
+    chunk_size=1000,
+    chunk_overlap=200,
+    )
+
     return {
-        "message": "PDF uploaded successfully.",
+        "message": "PDF uploaded and processed successfully.",
         "original_filename": original_filename,
         "stored_filename": unique_filename,
-        "content_type": file.content_type,
+        "content_type": file.content_type or "application/pdf",
         "size_bytes": len(content),
+        "text_characters": len(extracted_text),
+        "chunks_created": len(chunks),
+        "first_chunk_preview": chunks[0][:500] if chunks else "",
     }
