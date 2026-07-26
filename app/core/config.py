@@ -1,0 +1,14 @@
+import os
+
+from dotenv import load_dotenv
+
+
+load_dotenv()
+
+
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+
+if not OPENAI_API_KEY:
+    raise RuntimeError(
+        "OPENAI_API_KEY was not found. Add it to your .env file."
+    )

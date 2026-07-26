@@ -6,3 +6,4 @@ __pycache__/
 app/data/uploads/
 app/data/chroma/
 app/data/uploads/
+.env
